@@ -1,5 +1,5 @@
 # =====================================================
-# 3. ANOMALY DETECTION USING AUTOENCODER (ECG data)
+# 3. ANOMALY DETECTION USING AUTOENCODER 
 # =====================================================
 # 1. Import libraries
 import numpy as np
