@@ -1,0 +1,53 @@
+# =====================================================
+# 3. ANOMALY DETECTION USING AUTOENCODER (ECG data)
+# =====================================================
+# 1. Import libraries
+import numpy as np
+from tensorflow.keras.datasets import mnist
+from tensorflow.keras import layers, models
+from sklearn.metrics import accuracy_score
+
+# 2. Load MNIST dataset
+(x_train, y_train), (x_test, y_test) = mnist.load_data()
+
+# Flatten images (28x28 = 784)
+x_train = x_train.reshape(-1, 784) / 255.0
+x_test = x_test.reshape(-1, 784) / 255.0
+
+# Train only on normal data (digit 0)
+normal = x_train[y_train == 0]
+
+# 3. Encoder
+encoder = models.Sequential([
+    layers.Input(shape=(784,)),
+    layers.Dense(32, activation='relu'),
+    layers.Dense(8, activation='relu')
+])
+
+# 4. Decoder
+decoder = models.Sequential([
+    layers.Input(shape=(8,)),
+    layers.Dense(32, activation='relu'),
+    layers.Dense(784, activation='sigmoid')
+])
+
+autoencoder = models.Sequential([encoder, decoder])
+
+# 5. Compile and train
+autoencoder.compile(optimizer='adam', loss='mae', metrics= 'mse')
+
+autoencoder.fit(normal, normal, epochs=10, batch_size=64)
+
+# 6. Calculate threshold
+train_error = np.mean(np.abs(autoencoder.predict(normal) - normal), axis=1)
+threshold = train_error.mean() + train_error.std()
+
+# 7. Test and predict
+test_error = np.mean(np.abs(autoencoder.predict(x_test) - x_test), axis=1)
+
+# 0 = normal, 1 = anomaly
+y_true = (y_test != 0).astype(int)
+pred = (test_error > threshold).astype(int)
+
+print("Threshold:", threshold)
+print("Accuracy:", accuracy_score(y_true, pred))
