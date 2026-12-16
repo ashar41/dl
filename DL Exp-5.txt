@@ -1,5 +1,5 @@
 # =====================================================
-# 5. TRANSFER LEARNING (MobileNetV2, CIFAR-10)
+# 5. TRANSFER LEARNING (MobileNetV2,Fashion-MNIST)
 # =====================================================
 # 1. Import libraries
 import tensorflow as tf
